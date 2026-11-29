@@ -1,0 +1,29 @@
+name: Build Newb X storms
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get Newb X
+        run: git clone --depth 1 https://github.com/devendrn/newb-x-mcbe.git nx
+      - name: Raymarched clouds
+        working-directory: nx
+        run: |
+          sed -i 's|^#define NL_CLOUD_TYPE 1.*|#define NL_CLOUD_TYPE 2|' src/newb/config.h
+          sed -i 's|^#define NL_CLOUD2_STEPS 5 |#define NL_CLOUD2_STEPS 12 |' src/newb/config.h
+          sed -i 's|^//#define NL_CLOUD2_LAYER2 |#define NL_CLOUD2_LAYER2 |' src/newb/config.h
+          sed -i 's|^#define NL_CLOUD2_THICKNESS 2.1 |#define NL_CLOUD2_THICKNESS 3.2 |' src/newb/config.h
+          sed -i 's|^#define NL_CLOUD2_RAIN_THICKNESS 2.5 |#define NL_CLOUD2_RAIN_THICKNESS 4.0 |' src/newb/config.h
+      - name: Build
+        working-directory: nx
+        run: |
+          pip install lazurite==0.12.0 rich==15.0.0 "packaging>=25.0"
+          python3 tool setup
+          python3 tool pack -p android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newbx-storms-android
+          path: nx/build/**

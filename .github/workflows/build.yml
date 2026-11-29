@@ -1,0 +1,17 @@
+name: Build Newb X (Swirling Storms config)
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install lazurite==0.12.0 rich==15.0.0 "packaging>=25.0"
+      - run: python3 tool setup
+      - run: python3 tool pack -p android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newbx-storms-android
+          path: build/**
+          
